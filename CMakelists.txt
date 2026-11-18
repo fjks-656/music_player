@@ -1,31 +1,19 @@
-cmake_minimum_required(VERSION 3.29)   # 子项目 lib/HiEasyX 要求 3.29
+cmake_minimum_required(VERSION 3.29)   
 project(MusicPlayer VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# ---- EasyX (MSVC x64)：必须在 add_subdirectory 之前 ----
-include_directories(${CMAKE_SOURCE_DIR}/lib/EasyX/include)
-link_directories(${CMAKE_SOURCE_DIR}/lib/EasyX/lib)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
 
-if(MSVC)
-    add_compile_options(/utf-8)          # 源码是 UTF-8 且含中文
-endif()
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+
 
 file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/*.cpp)
 add_executable(music_player ${PROJECT_SOURCES})
-
-# HiEasyX 用 <include/hex.h> 写法，include 目录是库根目录
-target_include_directories(music_player PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
-    ${CMAKE_SOURCE_DIR}/lib/HiEasyX
-)
-target_compile_definitions(music_player PRIVATE UNICODE _UNICODE)
-
-# EXCLUDE_FROM_ALL：不连带构建库里 30 多个 example
-add_subdirectory(${CMAKE_SOURCE_DIR}/lib/HiEasyX EXCLUDE_FROM_ALL)
-target_link_libraries(music_player PRIVATE HiEasyXLib EasyXw)
 
 # 多配置生成器默认会输出到 bin/Debug，固定回 bin/
 set_target_properties(music_player PROPERTIES
@@ -33,3 +21,36 @@ set_target_properties(music_player PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY_DEBUG   ${CMAKE_SOURCE_DIR}/bin
     RUNTIME_OUTPUT_DIRECTORY_RELEASE ${CMAKE_SOURCE_DIR}/bin
 )
+
+target_link_libraries(music_player PRIVATE
+    Qt6::Core
+    Qt6::Widgets    
+)
+
+target_include_directories(music_player PRIVATE
+    ${CMAKE_SOURCE_DIR}/include
+)
+
+
+if(WIN32)
+    # 从 Qt6::qmake 找到 Qt 的 bin 目录，再定位 windeployqt.exe
+    get_target_property(_qt_qmake_location Qt6::qmake IMPORTED_LOCATION)
+    get_filename_component(_qt_bin_dir "${_qt_qmake_location}" DIRECTORY)
+    find_program(_qt_windeployqt
+        NAMES windeployqt windeployqt.exe
+        HINTS "${_qt_bin_dir}"
+        REQUIRED
+    )
+
+    add_custom_command(TARGET music_player POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E echo "===== Running windeployqt ====="
+       COMMAND "${_qt_windeployqt}"
+            --verbose 1
+            --no-translations
+            --no-system-d3d-compiler
+            --no-opengl-sw
+            --no-compiler-runtime
+            "$<TARGET_FILE:music_player>"
+        COMMENT "Deploying Qt runtime dependencies..."
+    )
+endif()

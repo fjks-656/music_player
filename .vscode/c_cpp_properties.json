@@ -3,9 +3,7 @@
         {
             "name": "MSVC x64",
             "includePath": [
-                "${workspaceFolder}/**",
-                "${workspaceFolder}/lib/HiEasyX",
-                "${workspaceFolder}/lib/EasyX/include"
+                "${workspaceFolder}/**"
             ],
             "defines": [
                 "UNICODE",

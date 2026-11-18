@@ -1,37 +1,15 @@
-#include <graphics.h>
-#include <include/hex.h>
-#include <include/impl/EasyX/hex_impl_easyx.h>
+#include <QApplication>
+#include "UI.h"
+#include <iostream>
 
-int main()
+int main(int argc, char *argv[])
 {
-    initgraph(800, 600);
-    BeginBatchDraw();
+    std::cout << "123" << std::endl;
+    QApplication app(argc, argv);
 
-    HX::HXInitForEasyX();
-    HX::ApplyModernTheme();
-    HX::SetBuffer(HX::GetHXBuffer(GetWorkingImage()));
-
-    while (true)
-    {
-        cleardevice();
-        HX::HXBegin();
-
-        ExMessage msg{};
-        while (peekmessage(&msg))
-            HX::PushMessage(HX::GetHXMessage(&msg));
-
-        HX::WindowProfile wp;
-        HX::Window(HXStr("Hello"), wp);
-        HX::Text(HXStr("Hello HiEasyX!"));
-
-        static HX::ButtonProfile bp;
-        if (HX::Button(HXStr("Click me"), bp))
-        {
-            // handle click
-        }
-
-        HX::End();
-        HX::Render();
-        FlushBatchDraw();
-    }
+    std::cout << "123" << std::endl;
+    QWidget window;
+    window.show();
+    std::cout << "123" << std::endl;
+    return app.exec();
 }
