@@ -18,7 +18,6 @@
 #include "utils.h"
 // 导入ui文件
 #include "ui_iewindow.h"
-#include "ui_volumepopup.h"
 
 // ==================== AlbumLabel：旋转唱片 ====================
 
@@ -28,7 +27,7 @@ class AlbumLabel : public QLabel
 {
     Q_OBJECT
 public:
-    explicit AlbumLabel(QWidget *parent=nullptr) : QLabel(parent){}
+    explicit AlbumLabel(QWidget *parent = nullptr) : QLabel(parent) {}
 
     void setImg(QPixmap i)
     {
@@ -36,12 +35,12 @@ public:
     }
     void updateAngle()
     {
-        if(is_run)
+        if (is_run)
         {
-            currentAngle+=ROLATION_SPEED;
-            if(currentAngle >= 360)
+            currentAngle += ROLATION_SPEED;
+            if (currentAngle >= 360)
             {
-                currentAngle-= 360;
+                currentAngle -= 360;
             }
         }
     }
@@ -49,11 +48,13 @@ public:
     {
         is_run = isrun;
     }
+
 protected:
-    void paintEvent(QPaintEvent *event) override{
+    void paintEvent(QPaintEvent *event) override
+    {
         // 重写paintEvent,用于唱片旋转
         QPainter painter(this);
-        //开启抗锯齿，让旋转后的图片边缘更平滑
+        // 开启抗锯齿，让旋转后的图片边缘更平滑
         painter.setRenderHint(QPainter::Antialiasing);
         painter.setRenderHint(QPainter::SmoothPixmapTransform);
 
@@ -67,6 +68,7 @@ protected:
         // 因为原点已经移到了中心，所以绘制坐标要减去图片宽高的一半，让图片居中
         painter.drawPixmap(-img.width() / 2, -img.height() / 2, img);
     }
+
 private:
     double currentAngle = 0; // 唱片的旋转角度
     QPixmap img;
@@ -80,11 +82,10 @@ class IEWindow : public QWidget
     Q_OBJECT
 public:
     explicit IEWindow(QWidget *parent = nullptr)
-        : QWidget(parent)
-        , ui(new Ui::IEWindow)
+        : QWidget(parent), ui(new Ui::IEWindow)
     {
         ui->setupUi(this);
-        setWindowFlags(Qt::Tool|Qt::FramelessWindowHint);
+        setWindowFlags(Qt::Tool | Qt::FramelessWindowHint);
         id = "";
         // 默认封面
         ui->CoverPreveiw->setPixmap(QPixmap(":/image/default_cover.png").scaled(ui->CoverPreveiw->size()));
@@ -103,7 +104,7 @@ public:
         ui->CoverPreveiw->setPixmap(getCoverByAddress(s.cover.c_str(), ui->CoverPreveiw->size()));
         ui->FileAdress->setText(s.file.c_str());
         ui->CoverAdress->setText(s.cover.c_str());
-        move(700,300);
+        move(700, 300);
         show();
     }
     void reset()
@@ -116,10 +117,10 @@ public:
         ui->SongerEdit->clear();
         ui->AlbumEdit->clear();
         // 清空id
-        id="";
+        id = "";
         // 默认封面
-        ui->CoverPreveiw->setPixmap(getCoverByAddress("default",ui->CoverPreveiw->size()));
-        move(700,300);
+        ui->CoverPreveiw->setPixmap(getCoverByAddress("default", ui->CoverPreveiw->size()));
+        move(700, 300);
         show();
     }
 private slots:
@@ -130,9 +131,9 @@ private slots:
             this,
             tr("选择歌曲文件"),
             QDir::homePath(),
-            tr("WAV音频 (*.wav);;所有文件 (*)")
-            );
-        if (!filePath.isEmpty()) {
+            tr("WAV音频 (*.wav);;所有文件 (*)"));
+        if (!filePath.isEmpty())
+        {
             ui->FileAdress->setText(filePath);
             // todo 自动填充
         }
@@ -144,12 +145,12 @@ private slots:
             this,
             tr("选择封面文件"),
             QDir::homePath(),
-            tr("图片 (*.png);;所有文件 (*)")
-            );
-        if (!filePath.isEmpty()) {
+            tr("图片 (*.png);;所有文件 (*)"));
+        if (!filePath.isEmpty())
+        {
             ui->CoverAdress->setText(filePath);
 
-            ui->CoverPreveiw->setPixmap(getCoverByAddress(filePath,ui->CoverPreveiw->size()));
+            ui->CoverPreveiw->setPixmap(getCoverByAddress(filePath, ui->CoverPreveiw->size()));
         }
     }
 
@@ -157,12 +158,12 @@ private slots:
     {
         QFileInfo file(ui->FileAdress->text());
         QFileInfo cover(ui->CoverAdress->text());
-        if(!QFileInfo::exists(ui->FileAdress->text()))
+        if (!QFileInfo::exists(ui->FileAdress->text()))
         {
             QMessageBox::critical(this, "错误", "歌曲文件不存在!");
             return;
         }
-        if(!QFileInfo::exists(ui->CoverAdress->text()))
+        if (!QFileInfo::exists(ui->CoverAdress->text()))
         {
             QMessageBox::warning(this, "警告", "封面文件不存在,已替换为默认封面!");
             cover = QFileInfo(":/image/default_cover.png");
@@ -190,33 +191,6 @@ signals:
 private:
     Ui::IEWindow *ui;
     std::string id;
-};
-
-// ==================== VolumePopup：音量弹窗 ====================
-
-class VolumePopup : public QWidget
-{
-    Q_OBJECT
-public:
-    explicit VolumePopup(QWidget *parent = nullptr)
-        : QWidget(parent)
-        , ui(new Ui::VolumePopup)
-    {
-        ui->setupUi(this);
-        setWindowFlags(Qt::Tool | Qt::FramelessWindowHint|Qt::NoDropShadowWindowHint);
-        setAttribute(Qt::WA_TranslucentBackground);
-        setStyleSheet("background-color: #FFFFFF; border: 2px solid #CCCCCC; border-radius: 5px;");
-    }
-    ~VolumePopup() override
-    {
-        delete ui;
-    }
-    QSlider* getSlider(){
-        return ui->sliderVolume;
-    }
-protected:
-private:
-    Ui::VolumePopup *ui;
 };
 
 #endif // WIDGETS_H
