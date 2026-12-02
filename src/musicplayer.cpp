@@ -1,14 +1,15 @@
-#include "musicplayer.h"
-#include <QListWidget>
-#include "./ui_musicplayer.h"
-#include "./ui_listitem.h"
-#include <QMenu>
-#include <string>
-#include "adapter.h"
 #include <QTimer>
 #include <QCursor>
+#include <QLayout>
+#include <QListWidget>
+#include <QMenu>
+#include <string>
+#include "musicplayer.h"
+#include "adapter.h"
 #include "widgets.h"
 #include "utils.h"
+#include "./ui_musicplayer.h"
+#include "./ui_listitem.h"
 
 MusicPlayer::MusicPlayer(QWidget *parent)
     : QWidget(parent)
@@ -214,19 +215,22 @@ void MusicPlayer::onMasterTick()
 // 弹出音量更新窗口
 void MusicPlayer::on_BtnVoice_clicked()
 {
-    static VolumePopup* volumeController;
+    static QSlider *volumeController;
     if(!volumeController)
     {
-        volumeController = new VolumePopup(this);
-        volumeController->getSlider()->setValue(adapter->getVolume());
-        connect(volumeController->getSlider(), &QSlider::valueChanged, adapter, &Adapter::changeVolume);
+        volumeController = new QSlider(this);
+        volumeController->setWindowFlags(Qt::Tool | Qt::FramelessWindowHint|Qt::NoDropShadowWindowHint);
+        volumeController->setAttribute(Qt::WA_TranslucentBackground);
+        volumeController->setStyleSheet("background-color: rgb(226, 216, 208); border: 3px solid #CCCCCC; border-radius: 5px;");
+        volumeController->setValue(adapter->getVolume());
+        connect(volumeController, &QSlider::valueChanged, adapter, &Adapter::changeVolume);
         qDebug() << "create a window";
     }
     if(!volumeController->isVisible())
     {
         QPoint BtnPoint = ui->BtnVoice->mapToGlobal(QPoint(0,0));
         int x = BtnPoint.x() + 10;
-        int y = BtnPoint.y() - 170;
+        int y = BtnPoint.y() - 100;
         volumeController->move(x,y);
         volumeController->show();
     }
@@ -234,6 +238,26 @@ void MusicPlayer::on_BtnVoice_clicked()
     {
         volumeController->close();
     }
+    // static VolumePopup* volumeController;
+    // if(!volumeController)
+    // {
+    //     volumeController = new VolumePopup(this);
+    //     volumeController->getSlider()->setValue(adapter->getVolume());
+    //     connect(volumeController->getSlider(), &QSlider::valueChanged, adapter, &Adapter::changeVolume);
+    //     qDebug() << "create a window";
+    // }
+    // if(!volumeController->isVisible())
+    // {
+    //     QPoint BtnPoint = ui->BtnVoice->mapToGlobal(QPoint(0,0));
+    //     int x = BtnPoint.x() + 10;
+    //     int y = BtnPoint.y() - 170;
+    //     volumeController->move(x,y);
+    //     volumeController->show();
+    // }
+    // else
+    // {
+    //     volumeController->close();
+    // }
 }
 // 弹出导入歌曲窗口
 void MusicPlayer::on_BtnImport_clicked()
