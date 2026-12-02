@@ -8,12 +8,25 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
+# .ui 在 ui/ 目录，与 .cpp 分家，需指定 AUTOUIC 搜索路径
+set(CMAKE_AUTOUIC_SEARCH_PATHS ${CMAKE_SOURCE_DIR}/ui)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
 
 file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/*.cpp)
-add_executable(music_player ${PROJECT_SOURCES})
+file(GLOB PROJECT_HEADERS CONFIGURE_DEPENDS
+    ${CMAKE_SOURCE_DIR}/include/*.h
+)
+file(GLOB PROJECT_UIS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/ui/*.ui)
+set(PROJECT_RESOURCES ${CMAKE_SOURCE_DIR}/asset/asset.qrc)
+
+qt_add_executable(music_player
+    ${PROJECT_SOURCES}
+    ${PROJECT_HEADERS}
+    ${PROJECT_UIS}
+    ${PROJECT_RESOURCES}
+)
 
 # 多配置生成器默认会输出到 bin/Debug，固定回 bin/
 set_target_properties(music_player PROPERTIES
