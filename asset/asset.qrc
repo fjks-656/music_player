@@ -1,0 +1,11 @@
+<RCC>
+    <qresource prefix="/image">
+        <file>app_logo.png</file>
+        <file>default_cover.png</file>
+        <file>love_checked.png</file>
+        <file>love_unchecked.png</file>
+        <file>head_more.png</file>
+        <file>item_more.png</file>
+        <file>search.png</file>
+    </qresource>
+</RCC>

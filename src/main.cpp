@@ -1,7 +1,11 @@
-#include "stdio.h"
+#include "musicplayer.h"
 
-int main()
+#include <QApplication>
+
+int main(int argc, char *argv[])
 {
-    printf("init repo");
-    return 0;
+    QApplication a(argc, argv);
+    MusicPlayer w;
+    w.show();
+    return QApplication::exec();
 }
